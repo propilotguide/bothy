@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { addHabit, updateHabit, type HabitPatch } from "./habits/actions";
 import { ICONS, ICON_KEYS, guessIcon } from "./HabitIcon";
+import HabitPage from "./HabitPage";
 
 export type SheetHabit = {
   id: string;
@@ -24,15 +25,18 @@ const LINES = [
 type LineKey = (typeof LINES)[number]["key"];
 
 type Props = {
-  /** The habit to edit, or null to add a new one. */
+  /** The habit to show, or null to add a new one. */
   habit: SheetHabit | null;
+  /** The day Today is showing; progress is as of this day. */
+  day: string;
   onClose: () => void;
   onSaved: () => void;
 };
 
-/** Bottom sheet on Today for a quick edit (hold a row) or a new habit (the add row). */
-export default function HabitSheet({ habit, onClose, onSaved }: Props) {
+/** Bottom sheet on Today: a habit's page (hold a row), its edit form, or a new habit (the add row). */
+export default function HabitSheet({ habit, day, onClose, onSaved }: Props) {
   const adding = habit === null;
+  const [mode, setMode] = useState<"view" | "edit">(adding ? "edit" : "view");
   const [name, setName] = useState(habit?.name ?? "");
   const [target, setTarget] = useState(habit?.target ?? 3);
   const [icon, setIcon] = useState<string | null>(
@@ -115,6 +119,17 @@ export default function HabitSheet({ habit, onClose, onSaved }: Props) {
     });
   }
 
+  if (mode === "view" && habit) {
+    return (
+      <div className="sheet-backdrop" onClick={onClose}>
+        <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onClick={(e) => e.stopPropagation()}>
+          <div className="sheet-grip" aria-hidden="true" />
+          <HabitPage habit={habit} day={day} onEdit={() => setMode("edit")} onClose={onClose} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div
@@ -127,7 +142,9 @@ export default function HabitSheet({ habit, onClose, onSaved }: Props) {
         <div className="sheet-grip" aria-hidden="true" />
         <div className="sheet-head">
           <h2 id="sheet-title" className="sheet-title">{adding ? "New habit" : "Edit habit"}</h2>
-          <button type="button" className="link-btn" onClick={onClose}>Cancel</button>
+          <button type="button" className="link-btn" onClick={adding ? onClose : () => setMode("view")}>
+            {adding ? "Cancel" : "Back"}
+          </button>
         </div>
 
         <label className="sr-only" htmlFor="sheet-name">Habit name</label>

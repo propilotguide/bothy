@@ -172,6 +172,7 @@ export default function HabitGrid({ day, habits, steps }: Props) {
       {sheet !== undefined && (
         <HabitSheet
           habit={sheet}
+          day={day}
           onClose={() => setSheet(undefined)}
           onSaved={() => {
             setSheet(undefined);
