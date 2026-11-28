@@ -34,7 +34,22 @@ function slugify(name: string): string {
   );
 }
 
-export type HabitPatch = { name?: string; weekly_target?: number; travel_ok?: boolean; archived?: boolean; icon?: string | null };
+export type HabitPatch = {
+  name?: string;
+  weekly_target?: number;
+  travel_ok?: boolean;
+  archived?: boolean;
+  icon?: string | null;
+  when_cue?: string | null;
+  because?: string | null;
+  hard_day?: string | null;
+};
+
+/** The optional framework lines: trimmed, capped, and empty saved as null. */
+function cleanLine(v: string | null | undefined): string | null {
+  const t = (v ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+  return t || null;
+}
 
 /** Renaming keeps the habit's short name (slug), so existing Shortcuts keep working. */
 export async function updateHabit(id: string, patch: HabitPatch) {
@@ -56,6 +71,9 @@ export async function updateHabit(id: string, patch: HabitPatch) {
     if (patch.icon !== null && !ICONS[patch.icon]) throw new Error("Unknown icon");
     update.icon = patch.icon;
   }
+  for (const k of ["when_cue", "because", "hard_day"] as const) {
+    if (patch[k] !== undefined) update[k] = cleanLine(patch[k]);
+  }
   if (!Object.keys(update).length) return;
 
   const { error } = await supabase.from("habits").update(update).eq("id", id).eq("user_id", user.id);
@@ -68,6 +86,9 @@ export async function addHabit(input: {
   weekly_target: number;
   travel_ok: boolean;
   icon?: string | null;
+  when_cue?: string | null;
+  because?: string | null;
+  hard_day?: string | null;
 }): Promise<{ error?: string }> {
   const { supabase, user } = await requireUser();
   const name = cleanName(input.name);
@@ -91,6 +112,9 @@ export async function addHabit(input: {
       travel_ok: input.travel_ok,
       sort,
       icon: input.icon && ICONS[input.icon] ? input.icon : null,
+      when_cue: cleanLine(input.when_cue),
+      because: cleanLine(input.because),
+      hard_day: cleanLine(input.hard_day),
     });
   if (error) return { error: error.message };
   refresh();

@@ -4,7 +4,24 @@ import { useEffect, useState, useTransition } from "react";
 import { addHabit, updateHabit, type HabitPatch } from "./habits/actions";
 import { ICONS, ICON_KEYS, guessIcon } from "./HabitIcon";
 
-export type SheetHabit = { id: string; name: string; slug: string; target: number; icon: string | null };
+export type SheetHabit = {
+  id: string;
+  name: string;
+  slug: string;
+  target: number;
+  icon: string | null;
+  whenCue: string | null;
+  because: string | null;
+  hardDay: string | null;
+};
+
+/** Bothy's own habit framework: three optional lines under the habit's name. */
+const LINES = [
+  { key: "whenCue", field: "when_cue", label: "When…", placeholder: "when I get home" },
+  { key: "because", field: "because", label: "Because…", placeholder: "I want to be strong into my 60s" },
+  { key: "hardDay", field: "hard_day", label: "On a hard day…", placeholder: "20 in the hotel room" },
+] as const;
+type LineKey = (typeof LINES)[number]["key"];
 
 type Props = {
   /** The habit to edit, or null to add a new one. */
@@ -22,6 +39,11 @@ export default function HabitSheet({ habit, onClose, onSaved }: Props) {
     habit ? (habit.icon && ICONS[habit.icon] ? habit.icon : guessIcon(habit.name, habit.slug)) : null
   );
   const [iconTouched, setIconTouched] = useState(false);
+  const [lines, setLines] = useState<Record<LineKey, string>>({
+    whenCue: habit?.whenCue ?? "",
+    because: habit?.because ?? "",
+    hardDay: habit?.hardDay ?? "",
+  });
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -50,7 +72,15 @@ export default function HabitSheet({ habit, onClose, onSaved }: Props) {
     start(async () => {
       try {
         if (adding) {
-          const res = await addHabit({ name: n, weekly_target: target, travel_ok: true, icon: shownIcon });
+          const res = await addHabit({
+            name: n,
+            weekly_target: target,
+            travel_ok: true,
+            icon: shownIcon,
+            when_cue: lines.whenCue,
+            because: lines.because,
+            hard_day: lines.hardDay,
+          });
           if (res.error) {
             setError(res.error);
             return;
@@ -60,6 +90,10 @@ export default function HabitSheet({ habit, onClose, onSaved }: Props) {
           if (n !== habit.name) p.name = n;
           if (target !== habit.target) p.weekly_target = target;
           if (iconTouched && icon !== habit.icon) p.icon = icon;
+          for (const l of LINES) {
+            const v = lines[l.key].trim();
+            if (v !== (habit[l.key] ?? "")) p[l.field] = v || null;
+          }
           if (Object.keys(p).length) await updateHabit(habit.id, p);
         }
         onSaved();
@@ -107,6 +141,20 @@ export default function HabitSheet({ habit, onClose, onSaved }: Props) {
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && save()}
         />
+
+        <div className="frame-lines">
+          {LINES.map((l) => (
+            <label key={l.key} className="frame-line">
+              <span>{l.label}</span>
+              <input
+                value={lines[l.key]}
+                placeholder={l.placeholder}
+                maxLength={120}
+                onChange={(e) => setLines({ ...lines, [l.key]: e.target.value })}
+              />
+            </label>
+          ))}
+        </div>
 
         <div className="edit-line">
           <span className="muted">Weekly target</span>

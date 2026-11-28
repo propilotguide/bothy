@@ -273,3 +273,12 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .link-btn { background: none; border: none; color: var(--soft); font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 0; min-height: 44px; }
 .link-btn.danger { color: #ff8a80; }
 .arch-row { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+
+/* ---------- habit framework lines (sheet) ---------- */
+.frame-lines { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; background: #0b0c0e; overflow: hidden; }
+.frame-line { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; }
+.frame-line + .frame-line { border-top: 1px solid var(--border); }
+.frame-line span { flex: none; width: 108px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.frame-line input { flex: 1; min-width: 0; height: 44px; border: none; background: none; color: var(--text); font: 15px var(--body); outline: none; }
+.frame-line input::placeholder { color: #4a505a; }
+.frame-line:focus-within span { color: var(--lime); }

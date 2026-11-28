@@ -21,6 +21,9 @@ create table if not exists public.habits (
   sort int not null default 0,
   archived boolean not null default false,
   icon text,                                 -- key from the icon library in app/HabitIcon.tsx; null = picked from the name
+  when_cue text,                             -- framework: "When…" anchor (optional)
+  because text,                              -- framework: "Because…" why it matters (optional)
+  hard_day text,                             -- framework: "On a hard day…" smallest version that counts (optional)
   created_at timestamptz not null default now(),
   unique (user_id, slug)
 );
@@ -139,3 +142,9 @@ create trigger on_auth_user_created
 
 -- Added 28 Nov 2026: chosen icon per habit (for databases created before the column existed).
 alter table public.habits add column if not exists icon text;
+
+-- Added 28 Nov 2026: Bothy's habit framework lines.
+alter table public.habits
+  add column if not exists when_cue text,
+  add column if not exists because text,
+  add column if not exists hard_day text;

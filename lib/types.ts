@@ -7,6 +7,9 @@ export type Habit = {
   auto_source: "steps" | null;
   sort: number;
   icon: string | null;
+  when_cue: string | null;
+  because: string | null;
+  hard_day: string | null;
 };
 
 export type HabitView = {
@@ -21,6 +24,9 @@ export type HabitView = {
   weekDays: string[];
   auto: "steps" | null;
   icon: string | null;
+  whenCue: string | null;
+  because: string | null;
+  hardDay: string | null;
 };
 
 export const STEPS_GOAL = 10000;

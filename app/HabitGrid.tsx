@@ -53,7 +53,16 @@ export default function HabitGrid({ day, habits, steps }: Props) {
       held.current = true;
       hold.current = null;
       navigator.vibrate?.(10);
-      setSheet({ id: h.id, name: h.name, slug: h.slug, target: h.target, icon: h.icon });
+      setSheet({
+        id: h.id,
+        name: h.name,
+        slug: h.slug,
+        target: h.target,
+        icon: h.icon,
+        whenCue: h.whenCue,
+        because: h.because,
+        hardDay: h.hardDay,
+      });
     }, HOLD_MS);
     hold.current = { t, x: e.clientX, y: e.clientY };
   }

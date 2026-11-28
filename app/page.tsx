@@ -35,7 +35,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const [{ data: habits }, { data: checkins }, { data: dayRows }, { data: week }] = await Promise.all([
     supabase
       .from("habits")
-      .select("id, slug, name, weekly_target, travel_ok, auto_source, sort, icon")
+      .select("id, slug, name, weekly_target, travel_ok, auto_source, sort, icon, when_cue, because, hard_day")
       .eq("archived", false)
       .order("sort"),
     supabase.from("checkins").select("habit_id, day").gte("day", start).lte("day", end),
@@ -59,6 +59,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       weekOther: mine.length - (done ? 1 : 0),
       auto: h.auto_source,
       icon: h.icon,
+      whenCue: h.when_cue,
+      because: h.because,
+      hardDay: h.hard_day,
     };
   });
 
@@ -108,7 +111,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <WeekStrip days={strip} />
 
       <HabitGrid
-        key={`${day}|${views.map((v) => `${v.id}:${v.name}:${v.icon}:${v.target}`).join(",")}`}
+        key={`${day}|${views.map((v) => `${v.id}:${v.name}:${v.icon}:${v.target}:${v.whenCue}:${v.because}:${v.hardDay}`).join(",")}`}
         day={day} habits={views} steps={entry?.steps ?? null} />
 
       <DayEntry
