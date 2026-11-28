@@ -94,13 +94,15 @@ export default function HabitGrid({ day, weekDays, habits, steps }: Props) {
                 </span>
                 <span className="row-main">
                   <span className="row-name">{h.name}</span>
-                  <span className="row-dots" aria-label={`${count} of ${h.target} this week`}>
-                    {weekDays.map((d) => (
-                      <i key={d} className={`${filled.has(d) ? "on" : ""}${d === day ? " today" : ""}`} />
-                    ))}
+                  <span className="row-meta">
+                    <span className="row-dots" aria-label={`${count} of ${h.target} this week`}>
+                      {weekDays.map((d) => (
+                        <i key={d} className={`${filled.has(d) ? "on" : ""}${d === day ? " today" : ""}`} />
+                      ))}
+                    </span>
+                    <span className={`row-count${hit ? " hit" : ""}`}>{right}</span>
                   </span>
                 </span>
-                <span className={`row-count${hit ? " hit" : ""}`}>{right}</span>
                 <span className="row-check" aria-hidden="true">
                   <Check size={18} strokeWidth={3} />
                 </span>
