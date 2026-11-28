@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { ICONS } from "../HabitIcon";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -33,7 +34,7 @@ function slugify(name: string): string {
   );
 }
 
-export type HabitPatch = { name?: string; weekly_target?: number; travel_ok?: boolean; archived?: boolean };
+export type HabitPatch = { name?: string; weekly_target?: number; travel_ok?: boolean; archived?: boolean; icon?: string | null };
 
 /** Renaming keeps the habit's short name (slug), so existing Shortcuts keep working. */
 export async function updateHabit(id: string, patch: HabitPatch) {
@@ -51,6 +52,10 @@ export async function updateHabit(id: string, patch: HabitPatch) {
   }
   if (patch.travel_ok !== undefined) update.travel_ok = Boolean(patch.travel_ok);
   if (patch.archived !== undefined) update.archived = Boolean(patch.archived);
+  if (patch.icon !== undefined) {
+    if (patch.icon !== null && !ICONS[patch.icon]) throw new Error("Unknown icon");
+    update.icon = patch.icon;
+  }
   if (!Object.keys(update).length) return;
 
   const { error } = await supabase.from("habits").update(update).eq("id", id).eq("user_id", user.id);

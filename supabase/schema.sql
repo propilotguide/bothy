@@ -20,6 +20,7 @@ create table if not exists public.habits (
   auto_source text check (auto_source in ('steps')),
   sort int not null default 0,
   archived boolean not null default false,
+  icon text,                                 -- key from the icon library in app/HabitIcon.tsx; null = picked from the name
   created_at timestamptz not null default now(),
   unique (user_id, slug)
 );
@@ -135,3 +136,6 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Added 28 Nov 2026: chosen icon per habit (for databases created before the column existed).
+alter table public.habits add column if not exists icon text;

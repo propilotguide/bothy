@@ -35,7 +35,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const [{ data: habits }, { data: checkins }, { data: dayRows }, { data: week }] = await Promise.all([
     supabase
       .from("habits")
-      .select("id, slug, name, weekly_target, travel_ok, auto_source, sort")
+      .select("id, slug, name, weekly_target, travel_ok, auto_source, sort, icon")
       .eq("archived", false)
       .order("sort"),
     supabase.from("checkins").select("habit_id, day").gte("day", start).lte("day", end),
@@ -58,6 +58,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       done,
       weekOther: mine.length - (done ? 1 : 0),
       auto: h.auto_source,
+      icon: h.icon,
     };
   });
 

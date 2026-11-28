@@ -87,7 +87,7 @@ export default function HabitGrid({ day, habits, steps }: Props) {
                 onClick={() => toggle(h)}
               >
                 <span className="row-icon">
-                  <HabitIcon name={h.name} slug={h.slug} />
+                  <HabitIcon name={h.name} slug={h.slug} icon={h.icon} />
                 </span>
                 <span className="row-main">
                   <span className="row-name">{h.name}</span>

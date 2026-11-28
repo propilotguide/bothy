@@ -6,6 +6,7 @@ export type Habit = {
   travel_ok: boolean;
   auto_source: "steps" | null;
   sort: number;
+  icon: string | null;
 };
 
 export type HabitView = {
@@ -19,6 +20,7 @@ export type HabitView = {
   /** Days this week (Sunday to Saturday) with a check-in, not counting the selected day. */
   weekDays: string[];
   auto: "steps" | null;
+  icon: string | null;
 };
 
 export const STEPS_GOAL = 10000;

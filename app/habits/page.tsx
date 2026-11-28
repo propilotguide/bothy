@@ -8,7 +8,7 @@ export default async function HabitsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("habits")
-    .select("id, slug, name, weekly_target, travel_ok, auto_source, archived, sort")
+    .select("id, slug, name, weekly_target, travel_ok, auto_source, archived, sort, icon")
     .order("sort");
 
   const habits = (data ?? []) as EditableHabit[];

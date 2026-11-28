@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { addHabit, reorderHabits, updateHabit, type HabitPatch } from "./actions";
+import HabitIcon, { ICONS, ICON_KEYS, guessIcon } from "../HabitIcon";
 
 export type EditableHabit = {
   id: string;
@@ -12,6 +13,7 @@ export type EditableHabit = {
   auto_source: "steps" | null;
   archived: boolean;
   sort: number;
+  icon: string | null;
 };
 
 export default function HabitEditor({ habits: initial }: { habits: EditableHabit[] }) {
@@ -107,6 +109,8 @@ function HabitRow({
 }) {
   const [name, setName] = useState(h.name);
   const [confirmArchive, setConfirmArchive] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const current = h.icon && ICONS[h.icon] ? h.icon : guessIcon(h.name, h.slug);
 
   function saveName() {
     const n = name.trim();
@@ -120,6 +124,15 @@ function HabitRow({
   return (
     <div className="card edit-card">
       <div className="edit-top">
+        <button
+          type="button"
+          className={`icon-btn${picking ? " open" : ""}`}
+          aria-label={`Change icon for ${h.name}`}
+          aria-expanded={picking}
+          onClick={() => setPicking(!picking)}
+        >
+          <HabitIcon name={h.name} slug={h.slug} icon={h.icon} />
+        </button>
         <label className="sr-only" htmlFor={`name-${h.id}`}>Habit name</label>
         <input
           id={`name-${h.id}`}
@@ -141,6 +154,29 @@ function HabitRow({
           </button>
         </div>
       </div>
+
+      {picking && (
+        <div className="icon-grid" role="group" aria-label={`Icons for ${h.name}`}>
+          {ICON_KEYS.map((k) => {
+            const { Icon, label } = ICONS[k];
+            return (
+              <button
+                key={k}
+                type="button"
+                className={k === current ? "on" : ""}
+                aria-label={label}
+                aria-pressed={k === current}
+                onClick={() => {
+                  if (k !== h.icon) onPatch({ icon: k });
+                  setPicking(false);
+                }}
+              >
+                <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="edit-line">
         <span className="muted">Weekly target</span>

@@ -211,6 +211,17 @@ button, input, textarea, select { font: inherit; color: inherit; }
   background: #0b0c0e; color: var(--text); font-size: 17px; font-weight: 700;
 }
 .edit-name:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
+.icon-btn {
+  width: 46px; height: 46px; flex: none; border-radius: 14px; border: 1px solid var(--border); background: #22252b;
+  color: var(--lime); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.icon-btn.open { border-color: var(--lime); }
+.icon-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.icon-grid button {
+  aspect-ratio: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: #0b0c0e;
+  color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.icon-grid button.on { background: var(--lime); border-color: var(--lime); color: var(--bg); }
 .order-btns { display: flex; gap: 4px; }
 .order-btns button {
   width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: #22252b; color: var(--text);
