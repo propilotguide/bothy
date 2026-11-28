@@ -8,7 +8,6 @@ import HabitIcon from "./HabitIcon";
 
 type Props = {
   day: string;
-  weekDays: string[]; // Sunday to Saturday
   habits: HabitView[];
   steps: number | null;
 };
@@ -21,7 +20,7 @@ function orderOf(habits: HabitView[], done: Record<string, boolean>) {
   return [...habits].sort((a, b) => Number(!!done[a.id]) - Number(!!done[b.id])).map((h) => h.id);
 }
 
-export default function HabitGrid({ day, weekDays, habits, steps }: Props) {
+export default function HabitGrid({ day, habits, steps }: Props) {
   const [done, setDone] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(habits.map((h) => [h.id, h.done]))
   );
@@ -78,8 +77,6 @@ export default function HabitGrid({ day, weekDays, habits, steps }: Props) {
           if (h.auto === "steps" && !isDone && steps != null) {
             right = `${(steps / 1000).toFixed(1)}k of ${STEPS_GOAL / 1000}k`;
           }
-          const filled = new Set(h.weekDays);
-          if (isDone) filled.add(day);
           return (
             <li key={h.id}>
               <button
@@ -95,9 +92,10 @@ export default function HabitGrid({ day, weekDays, habits, steps }: Props) {
                 <span className="row-main">
                   <span className="row-name">{h.name}</span>
                   <span className="row-meta">
-                    <span className="row-dots" aria-label={`${count} of ${h.target} this week`}>
-                      {weekDays.map((d) => (
-                        <i key={d} className={`${filled.has(d) ? "on" : ""}${d === day ? " today" : ""}`} />
+                    <span className="row-stones" aria-label={`${count} of ${h.target} this week`}>
+                      {/* One stone per weekly target; days past the target keep adding stones. */}
+                      {Array.from({ length: Math.max(h.target, count) }, (_, i) => (
+                        <i key={i} className={i < count ? "on" : ""} />
                       ))}
                     </span>
                     <span className={`row-count${hit ? " hit" : ""}`}>{right}</span>
