@@ -29,9 +29,12 @@ export default async function SettingsPage() {
   return (
     <>
       <div>
-        <Link href="/" className="eyebrow">← Today</Link>
         <h1 className="title">Settings</h1>
       </div>
+
+      <Link href="/habits" className="btn" style={{ display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>
+        Edit habits
+      </Link>
 
       <section className="section">
         <h2 className="section-title">Shortcuts token</h2>

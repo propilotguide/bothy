@@ -63,7 +63,6 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
     <>
       <div className="top">
         <div>
-          <Link href="/" className="eyebrow">← Today</Link>
           <h1 className="title">Journal</h1>
         </div>
       </div>
@@ -117,10 +116,11 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
         </section>
       ))}
 
-      <div className="links">
-        <Link href="/">Today</Link>
-        {month !== thisMonth && <Link href="/journal">This month</Link>}
-      </div>
+      {month !== thisMonth && (
+        <div className="links">
+          <Link href="/journal">This month</Link>
+        </div>
+      )}
     </>
   );
 }

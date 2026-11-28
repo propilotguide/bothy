@@ -16,7 +16,7 @@ export default async function HabitsPage() {
   return (
     <>
       <div>
-        <Link href="/" className="eyebrow">← Today</Link>
+        <Link href="/settings" className="eyebrow">← Settings</Link>
         <h1 className="title">Edit habits</h1>
       </div>
       <p className="muted" style={{ margin: 0 }}>

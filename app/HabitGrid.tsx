@@ -1,37 +1,61 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Check } from "lucide-react";
 import { toggleHabit } from "./actions";
 import { STEPS_GOAL, type HabitView } from "@/lib/types";
+import HabitIcon from "./HabitIcon";
 
 type Props = {
   day: string;
-  dateLabel: string;
-  heading: string;
+  weekDays: string[]; // Sunday to Saturday
   habits: HabitView[];
   steps: number | null;
 };
 
-export default function HabitGrid({ day, dateLabel, heading, habits, steps }: Props) {
+/** How long a just-tapped row stays put before it slides to its new place. */
+const SETTLE_MS = 700;
+
+function orderOf(habits: HabitView[], done: Record<string, boolean>) {
+  // Not-done first, each group in the user's own order.
+  return [...habits].sort((a, b) => Number(!!done[a.id]) - Number(!!done[b.id])).map((h) => h.id);
+}
+
+export default function HabitGrid({ day, weekDays, habits, steps }: Props) {
   const [done, setDone] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(habits.map((h) => [h.id, h.done]))
+  );
+  const [order, setOrder] = useState<string[]>(() =>
+    orderOf(habits, Object.fromEntries(habits.map((h) => [h.id, h.done])))
   );
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const doneCount = habits.filter((h) => done[h.id]).length;
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  function settle(next: Record<string, boolean>) {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOrder(orderOf(habits, next)), SETTLE_MS);
+  }
 
   function toggle(h: HabitView) {
-    const next = !done[h.id];
-    setDone((d) => ({ ...d, [h.id]: next })); // optimistic
+    const nextVal = !done[h.id];
+    const next = { ...done, [h.id]: nextVal };
+    setDone(next); // optimistic
+    settle(next);
     setBusy(h.id);
     setError(null);
     startTransition(async () => {
       try {
-        await toggleHabit(h.id, day, next);
+        await toggleHabit(h.id, day, nextVal);
       } catch {
-        setDone((d) => ({ ...d, [h.id]: !next }));
+        const back = { ...next, [h.id]: !nextVal };
+        setDone(back);
+        settle(back);
         setError("Couldn't save. Check your connection and tap again.");
       } finally {
         setBusy(null);
@@ -39,57 +63,52 @@ export default function HabitGrid({ day, dateLabel, heading, habits, steps }: Pr
     });
   }
 
+  const byId = new Map(habits.map((h) => [h.id, h]));
+
   return (
     <>
-      <div className="top">
-        <div>
-          <div className="eyebrow">{dateLabel}</div>
-          <h1 className="title">{heading}</h1>
-        </div>
-        <div>
-          <div className="score" aria-label={`${doneCount} of ${habits.length} done`}>
-            {doneCount}
-            <span>/{habits.length}</span>
-          </div>
-          <div className="score-label">done</div>
-        </div>
-      </div>
-
-      <div className="grid">
-        {habits.map((h) => {
+      <ul className="rows">
+        {order.map((id) => {
+          const h = byId.get(id);
+          if (!h) return null;
           const isDone = !!done[h.id];
           const count = h.weekOther + (isDone ? 1 : 0);
           const hit = count >= h.target;
-          let sub = `${count} of ${h.target} this week`;
+          let right = hit ? "Target hit" : `${count} of ${h.target}`;
           if (h.auto === "steps" && !isDone && steps != null) {
-            sub = `${steps.toLocaleString()} of ${(STEPS_GOAL / 1000).toFixed(0)}k so far`;
+            right = `${(steps / 1000).toFixed(1)}k of ${STEPS_GOAL / 1000}k`;
           }
-          const tag = h.auto ? "AUTO" : hit ? "TARGET HIT" : "";
+          const filled = new Set(h.weekDays);
+          if (isDone) filled.add(day);
           return (
-            <button
-              key={h.id}
-              type="button"
-              className={`tile${isDone ? " done" : ""}`}
-              aria-pressed={isDone}
-              aria-busy={busy === h.id}
-              onClick={() => toggle(h)}
-            >
-              <span className="tile-row">
-                <span className="check" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
+            <li key={h.id}>
+              <button
+                type="button"
+                className={`row${isDone ? " done" : ""}`}
+                aria-pressed={isDone}
+                aria-busy={busy === h.id}
+                onClick={() => toggle(h)}
+              >
+                <span className="row-icon">
+                  <HabitIcon name={h.name} slug={h.slug} />
                 </span>
-                <span className="tag">{tag}</span>
-              </span>
-              <span>
-                <span className="tile-name" style={{ display: "block" }}>{h.name}</span>
-                <span className="tile-sub" style={{ display: "block" }}>{sub}</span>
-              </span>
-            </button>
+                <span className="row-main">
+                  <span className="row-name">{h.name}</span>
+                  <span className="row-dots" aria-label={`${count} of ${h.target} this week`}>
+                    {weekDays.map((d) => (
+                      <i key={d} className={`${filled.has(d) ? "on" : ""}${d === day ? " today" : ""}`} />
+                    ))}
+                  </span>
+                </span>
+                <span className={`row-count${hit ? " hit" : ""}`}>{right}</span>
+                <span className="row-check" aria-hidden="true">
+                  <Check size={18} strokeWidth={3} />
+                </span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
       {error && <p className="error" role="alert">{error}</p>}
     </>
   );

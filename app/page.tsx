@@ -5,6 +5,7 @@ import type { Habit, HabitView } from "@/lib/types";
 import HabitGrid from "./HabitGrid";
 import DayEntry from "./DayEntry";
 import Reflection from "./Reflection";
+import WeekStrip, { type StripDay } from "./WeekStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     const mine = (checkins ?? []).filter((c) => c.habit_id === h.id);
     const done = mine.some((c) => c.day === day);
     return {
+      weekDays: mine.filter((c) => c.day !== day).map((c) => c.day),
       id: h.id,
       name: h.name,
       slug: h.slug,
@@ -60,37 +62,51 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   });
 
   const sleep = formatSleep(entry?.sleep_minutes);
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const total = views.length || 1;
+  const strip: StripDay[] = weekDays.map((d) => {
+    const n = (checkins ?? []).filter((c) => c.day === d && views.some((v) => v.id === c.habit_id)).length;
+    return {
+      day: d,
+      label: "SMTWTFS"[new Date(d + "T00:00:00Z").getUTCDay()],
+      date: Number(d.slice(8)),
+      ratio: Math.min(1, n / total),
+      href: d === today ? "/" : d === yesterday ? `/?day=${yesterday}` : null,
+      selected: d === day,
+      future: d > today,
+    };
+  });
+  const doneCount = views.filter((v) => v.done).length;
+  const yesterdayOffStrip = day === today && !weekDays.includes(yesterday);
 
   return (
     <>
-      <nav className="daytabs" aria-label="Day">
-        <Link href="/" aria-current={day === today ? "page" : undefined} replace>
-          Today
-        </Link>
-        <Link href={`/?day=${yesterday}`} aria-current={day === yesterday ? "page" : undefined} replace>
-          Yesterday
-        </Link>
-      </nav>
+      <div className="top">
+        <div>
+          <div className="eyebrow">{formatLong(day)}</div>
+          <h1 className="title">{day === today ? "Today" : "Yesterday"}</h1>
+        </div>
+        <div>
+          <div className="score" aria-label={`${doneCount} of ${views.length} done`}>
+            {doneCount}
+            <span>/{views.length}</span>
+          </div>
+          <div className="score-label">done</div>
+        </div>
+      </div>
 
-      <HabitGrid
-        key={day}
-        day={day}
-        dateLabel={formatLong(day)}
-        heading={day === today ? "Today" : "Yesterday"}
-        habits={views}
-        steps={entry?.steps ?? null}
-      />
-
-      {sleep && (
-        <div className="chips">
-          <span className="chip">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-            </svg>
-            Slept {sleep} · auto
-          </span>
+      {(sleep || entry?.steps != null || yesterdayOffStrip || day === yesterday) && (
+        <div className="stats-line">
+          {sleep && <span>Slept {sleep}</span>}
+          {entry?.steps != null && <span>{entry.steps.toLocaleString()} steps</span>}
+          {yesterdayOffStrip && <Link href={`/?day=${yesterday}`} replace>Log yesterday</Link>}
+          {day === yesterday && <Link href="/" replace>Back to today</Link>}
         </div>
       )}
+
+      <WeekStrip days={strip} />
+
+      <HabitGrid key={day} day={day} weekDays={weekDays} habits={views} steps={entry?.steps ?? null} />
 
       <DayEntry
         key={`entry-${day}`}
@@ -108,11 +124,6 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </div>
       )}
 
-      <div className="links">
-        <Link href="/journal">Journal</Link>
-        <Link href="/habits">Edit habits</Link>
-        <Link href="/settings">Settings</Link>
-      </div>
     </>
   );
 }

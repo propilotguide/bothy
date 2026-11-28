@@ -16,6 +16,8 @@ export type HabitView = {
   done: boolean;
   /** Check-ins this week, not counting the selected day. */
   weekOther: number;
+  /** Days this week (Sunday to Saturday) with a check-in, not counting the selected day. */
+  weekDays: string[];
   auto: "steps" | null;
 };
 

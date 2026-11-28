@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import TabBar from "./TabBar";
 
 export const metadata: Metadata = {
   title: "Bothy",
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <main className="shell">{children}</main>
+        <TabBar />
       </body>
     </html>
   );
