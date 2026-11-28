@@ -63,7 +63,12 @@ export async function updateHabit(id: string, patch: HabitPatch) {
   refresh();
 }
 
-export async function addHabit(input: { name: string; weekly_target: number; travel_ok: boolean }): Promise<{ error?: string }> {
+export async function addHabit(input: {
+  name: string;
+  weekly_target: number;
+  travel_ok: boolean;
+  icon?: string | null;
+}): Promise<{ error?: string }> {
   const { supabase, user } = await requireUser();
   const name = cleanName(input.name);
   if (!name) return { error: "Give the habit a name." };
@@ -78,7 +83,15 @@ export async function addHabit(input: { name: string; weekly_target: number; tra
 
   const { error } = await supabase
     .from("habits")
-    .insert({ user_id: user.id, slug, name, weekly_target: target, travel_ok: input.travel_ok, sort });
+    .insert({
+      user_id: user.id,
+      slug,
+      name,
+      weekly_target: target,
+      travel_ok: input.travel_ok,
+      sort,
+      icon: input.icon && ICONS[input.icon] ? input.icon : null,
+    });
   if (error) return { error: error.message };
   refresh();
   return {};

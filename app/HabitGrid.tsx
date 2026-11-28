@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Plus } from "lucide-react";
 import { toggleHabit } from "./actions";
 import { STEPS_GOAL, type HabitView } from "@/lib/types";
 import HabitIcon from "./HabitIcon";
+import HabitSheet, { type SheetHabit } from "./HabitSheet";
 
 type Props = {
   day: string;
@@ -14,6 +16,8 @@ type Props = {
 
 /** How long a just-tapped row stays put before it slides to its new place. */
 const SETTLE_MS = 700;
+/** Holding a row this long opens its edit sheet instead of logging it. */
+const HOLD_MS = 450;
 
 function orderOf(habits: HabitView[], done: Record<string, boolean>) {
   // Not-done first, each group in the user's own order.
@@ -31,10 +35,38 @@ export default function HabitGrid({ day, habits, steps }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const router = useRouter();
+  // undefined = closed, null = adding, a habit = editing it.
+  const [sheet, setSheet] = useState<SheetHabit | null | undefined>(undefined);
+  const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
+  const held = useRef(false);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
+    if (hold.current) clearTimeout(hold.current.t);
   }, []);
+
+  function startHold(h: HabitView, e: React.PointerEvent) {
+    held.current = false;
+    if (hold.current) clearTimeout(hold.current.t);
+    const t = setTimeout(() => {
+      held.current = true;
+      hold.current = null;
+      navigator.vibrate?.(10);
+      setSheet({ id: h.id, name: h.name, slug: h.slug, target: h.target, icon: h.icon });
+    }, HOLD_MS);
+    hold.current = { t, x: e.clientX, y: e.clientY };
+  }
+
+  function moveHold(e: React.PointerEvent) {
+    // Scrolling cancels the hold.
+    if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 10) endHold();
+  }
+
+  function endHold() {
+    if (hold.current) clearTimeout(hold.current.t);
+    hold.current = null;
+  }
 
   function settle(next: Record<string, boolean>) {
     if (timer.current) clearTimeout(timer.current);
@@ -84,7 +116,19 @@ export default function HabitGrid({ day, habits, steps }: Props) {
                 className={`row${isDone ? " done" : ""}`}
                 aria-pressed={isDone}
                 aria-busy={busy === h.id}
-                onClick={() => toggle(h)}
+                onClick={() => {
+                  if (held.current) {
+                    held.current = false; // the hold opened the sheet; don't also log it
+                    return;
+                  }
+                  toggle(h);
+                }}
+                onPointerDown={(e) => startHold(h, e)}
+                onPointerMove={moveHold}
+                onPointerUp={endHold}
+                onPointerCancel={endHold}
+                onPointerLeave={endHold}
+                onContextMenu={(e) => e.preventDefault()}
               >
                 <span className="row-icon">
                   <HabitIcon name={h.name} slug={h.slug} icon={h.icon} />
@@ -108,8 +152,24 @@ export default function HabitGrid({ day, habits, steps }: Props) {
             </li>
           );
         })}
+        <li>
+          <button type="button" className="row-add" onClick={() => setSheet(null)}>
+            <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
+            Add habit
+          </button>
+        </li>
       </ul>
       {error && <p className="error" role="alert">{error}</p>}
+      {sheet !== undefined && (
+        <HabitSheet
+          habit={sheet}
+          onClose={() => setSheet(undefined)}
+          onSaved={() => {
+            setSheet(undefined);
+            router.refresh();
+          }}
+        />
+      )}
     </>
   );
 }

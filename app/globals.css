@@ -78,6 +78,31 @@ button, input, textarea, select { font: inherit; color: inherit; }
   -webkit-tap-highlight-color: transparent; transition: transform 120ms ease, background 160ms ease, border-color 160ms ease;
 }
 .row:active { transform: scale(0.98); }
+.row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.row-add {
+  width: 100%; min-height: 56px; border-radius: 20px; border: 1.5px dashed var(--border-strong); background: none;
+  color: var(--muted); font: 600 15px var(--body); display: flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.row-add:active { color: var(--lime); border-color: var(--lime); }
+
+/* ---------- habit sheet ---------- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.6);
+  display: flex; align-items: flex-end; justify-content: center; animation: fade 160ms ease;
+}
+.sheet {
+  width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--surface);
+  border-radius: 24px 24px 0 0; border: 1px solid var(--border); border-bottom: none;
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 14px;
+  animation: rise 220ms ease;
+}
+.sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 2px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.sheet-title { margin: 0; font-family: var(--display); font-size: 20px; font-weight: 700; }
+.sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding-top: 4px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(40px); opacity: 0.6; } }
 .row[aria-busy="true"] { opacity: 0.85; }
 .row-icon {
   width: 44px; height: 44px; flex: none; border-radius: 14px; background: #22252b; color: var(--lime);

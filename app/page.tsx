@@ -107,7 +107,9 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
 
       <WeekStrip days={strip} />
 
-      <HabitGrid key={day} day={day} habits={views} steps={entry?.steps ?? null} />
+      <HabitGrid
+        key={`${day}|${views.map((v) => `${v.id}:${v.name}:${v.icon}:${v.target}`).join(",")}`}
+        day={day} habits={views} steps={entry?.steps ?? null} />
 
       <DayEntry
         key={`entry-${day}`}
