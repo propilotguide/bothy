@@ -1,12 +1,12 @@
 :root {
-  --bg: #0e0f12;
+  --bg: #101214;
   --surface: #17191e;
   --border: #262a31;
   --border-strong: #4a505a;
   --text: #f2f3f5;
   --muted: #9aa0aa;
   --soft: #c9cdd4;
-  --lime: #c6f432;
+  --lime: #B9EA38;
   --lime-ink: #2e3a00;
   --travel: #ffb066;
   --travel-bg: #2a1e10;
@@ -125,8 +125,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: center; color: transparent;
 }
 .row.done { background: var(--lime); border-color: var(--lime); color: var(--bg); animation: pop 260ms ease; }
-.row.done .row-icon { background: rgba(14, 15, 18, 0.12); color: var(--bg); }
-.row.done .row-stones i { border-color: rgba(14, 15, 18, 0.3); }
+.row.done .row-icon { background: rgba(16, 18, 20, 0.12); color: var(--bg); }
+.row.done .row-stones i { border-color: rgba(16, 18, 20, 0.3); }
 .row.done .row-stones i.on { background: var(--bg); border-color: var(--bg); }
 .row.done .row-count { color: var(--lime-ink); }
 .row.done .row-check { background: var(--bg); border-color: var(--bg); color: var(--lime); }
@@ -136,7 +136,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0 auto; max-width: 480px;
   display: grid; grid-template-columns: repeat(3, 1fr);
-  padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px); background: rgba(14, 15, 18, 0.94);
+  padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px); background: rgba(16, 18, 20, 0.94);
   border-top: 1px solid var(--border); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
 .tabbar a {
@@ -181,7 +181,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .reflect-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
 .reflect-q { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .reflect input {
-  height: 48px; border-radius: 12px; border: none; padding: 0 12px; font-size: 16px; background: rgba(14, 15, 18, 0.12); color: var(--bg);
+  height: 48px; border-radius: 12px; border: none; padding: 0 12px; font-size: 16px; background: rgba(16, 18, 20, 0.12); color: var(--bg);
 }
 .reflect input::placeholder { color: var(--lime-ink); }
 .reflect-status { font-size: 12px; color: var(--lime-ink); min-height: 16px; }
@@ -306,10 +306,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .hp-axis { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: var(--muted); }
 
 /* ---------- hard-day version (2d) ---------- */
-.row-stones i.on.hard, .hp-week i.on.hard { background: rgba(198, 244, 50, 0.35); border-color: rgba(198, 244, 50, 0.35); }
-.row.done .row-stones i.on.hard { background: rgba(14, 15, 18, 0.35); border-color: rgba(14, 15, 18, 0.35); }
+.row-stones i.on.hard, .hp-week i.on.hard { background: rgba(185, 234, 56, 0.35); border-color: rgba(185, 234, 56, 0.35); }
+.row.done .row-stones i.on.hard { background: rgba(16, 18, 20, 0.35); border-color: rgba(16, 18, 20, 0.35); }
 .hp-hard { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px dashed var(--border-strong); border-radius: 16px; padding: 10px 14px; }
-.hp-hard.on { border-style: solid; border-color: rgba(198, 244, 50, 0.45); background: rgba(198, 244, 50, 0.08); }
+.hp-hard.on { border-style: solid; border-color: rgba(185, 234, 56, 0.45); background: rgba(185, 234, 56, 0.08); }
 .hp-hard-btn { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: none; border: none; padding: 4px 0; color: inherit; text-align: left; cursor: pointer; min-height: 44px; }
 .hp-hard-btn .hp-label { color: var(--lime); }
 .hp-hard-text { font-size: 15px; color: var(--soft); }
