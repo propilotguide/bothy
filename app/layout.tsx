@@ -7,7 +7,14 @@ export const metadata: Metadata = {
   description: "Tap as it happens, sweep at night, read it on Sunday.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Bothy", statusBarStyle: "black-translucent" },
-  icons: { apple: "/apple-touch-icon.png", icon: "/icon-192.png" },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
 };
 
 export const viewport: Viewport = {

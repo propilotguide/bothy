@@ -46,5 +46,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip static files and the Shortcuts API (which uses its own bearer tokens).
-  matcher: ["/((?!_next/static|_next/image|api/|favicon.ico|manifest.webmanifest|icon-.*\\.png|apple-touch-icon.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/|favicon.ico|manifest.webmanifest|icon-.*\\.png|icon.svg|apple-touch-icon.png).*)"],
 };
