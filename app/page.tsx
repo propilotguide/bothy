@@ -38,7 +38,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       .select("id, slug, name, weekly_target, travel_ok, auto_source, sort, icon, when_cue, because, hard_day")
       .eq("archived", false)
       .order("sort"),
-    supabase.from("checkins").select("habit_id, day").gte("day", start).lte("day", end),
+    supabase.from("checkins").select("habit_id, day, hard_day").gte("day", start).lte("day", end),
     supabase.from("days").select("day, words, rating, sleep_minutes, steps").in("day", [day, lastYear]),
     supabase.from("weeks").select("reflection").eq("week_start", start).maybeSingle(),
   ]);
@@ -57,6 +57,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       target: h.weekly_target,
       done,
       weekOther: mine.length - (done ? 1 : 0),
+      weekOtherHard: mine.filter((c) => c.day !== day && c.hard_day).length,
+      hard: mine.some((c) => c.day === day && c.hard_day),
       auto: h.auto_source,
       icon: h.icon,
       whenCue: h.when_cue,

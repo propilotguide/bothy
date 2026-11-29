@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import HabitIcon from "./HabitIcon";
 import { habitProgress, type HabitProgress } from "./habits/progress";
 import type { SheetHabit } from "./HabitSheet";
@@ -15,16 +15,36 @@ function shortDate(day: string): string {
 export default function HabitPage({
   habit,
   day,
+  today,
+  onLogVersion,
   onEdit,
   onClose,
 }: {
   habit: SheetHabit;
   day: string;
+  today?: { done: boolean; hard: boolean };
+  onLogVersion?: (asHard: boolean) => Promise<void>;
   onEdit: () => void;
   onClose: () => void;
 }) {
   const [p, setP] = useState<HabitProgress | null>(null);
   const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [logError, setLogError] = useState<string | null>(null);
+  const [logging, startLog] = useTransition();
+
+  function logVersion(asHard: boolean) {
+    if (!onLogVersion) return;
+    setLogError(null);
+    startLog(async () => {
+      try {
+        await onLogVersion(asHard);
+        setReload((n) => n + 1); // refresh stones laid and the week grid
+      } catch {
+        setLogError("Couldn't save. Check your connection and try again.");
+      }
+    });
+  }
 
   useEffect(() => {
     let live = true;
@@ -34,7 +54,7 @@ export default function HabitPage({
     return () => {
       live = false;
     };
-  }, [habit.id, day, habit.target]);
+  }, [habit.id, day, habit.target, reload]);
 
   const parts = [
     habit.whenCue && { k: "When", v: habit.whenCue },
@@ -70,6 +90,38 @@ export default function HabitPage({
         </button>
       )}
 
+      {habit.hardDay && today && onLogVersion && (
+        <div className={`hp-hard${today.done && today.hard ? " on" : ""}`}>
+          {today.done && today.hard ? (
+            <>
+              <div>
+                <div className="hp-label">Logged as the hard-day version</div>
+                <div className="hp-hard-text">{habit.hardDay}</div>
+              </div>
+              <button type="button" className="link-btn" disabled={logging} onClick={() => logVersion(false)}>
+                Did the full habit
+              </button>
+            </>
+          ) : today.done ? (
+            <>
+              <div>
+                <div className="hp-label">Logged · full habit</div>
+                <div className="hp-hard-text">Hard day? {habit.hardDay}</div>
+              </div>
+              <button type="button" className="link-btn" disabled={logging} onClick={() => logVersion(true)}>
+                Switch
+              </button>
+            </>
+          ) : (
+            <button type="button" className="hp-hard-btn" disabled={logging} onClick={() => logVersion(true)}>
+              <span className="hp-label">{logging ? "Logging…" : "Log the hard-day version"}</span>
+              <span className="hp-hard-text">{habit.hardDay}</span>
+            </button>
+          )}
+        </div>
+      )}
+      {logError && <p className="error" role="alert">{logError}</p>}
+
       {failed ? (
         <p className="error" role="alert">Couldn&apos;t load progress. Close and hold the row again.</p>
       ) : !p ? (
@@ -80,6 +132,7 @@ export default function HabitPage({
             <div>
               <div className="hp-label">Stones laid{p.since ? ` · since ${shortDate(p.since)}` : ""}</div>
               <div className="hp-big">{p.stones}</div>
+              {p.hardStones > 0 && <div className="hp-label">{p.hardStones} on hard days</div>}
             </div>
             <div style={{ textAlign: "right" }}>
               <div className="hp-label">Target hit</div>
@@ -100,7 +153,7 @@ export default function HabitPage({
                 return (
                   <div key={w.start} className={`hp-week${w.before ? " before" : ""}${now ? " now" : ""}`}>
                     {Array.from({ length: slots }, (_, j) => (
-                      <i key={j} className={j < w.count ? "on" : ""} />
+                      <i key={j} className={j < w.count - w.hard ? "on" : j < w.count ? "on hard" : ""} />
                     ))}
                   </div>
                 );

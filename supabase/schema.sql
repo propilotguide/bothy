@@ -34,6 +34,7 @@ create table if not exists public.checkins (
   habit_id uuid not null references public.habits on delete cascade,
   day date not null,
   source text not null default 'app' check (source in ('app', 'shortcut', 'auto')),
+  hard_day boolean not null default false,  -- logged as the habit's hard-day version (still counts)
   created_at timestamptz not null default now(),
   unique (habit_id, day)
 );
@@ -148,3 +149,6 @@ alter table public.habits
   add column if not exists when_cue text,
   add column if not exists because text,
   add column if not exists hard_day text;
+
+-- Added 28 Nov 2026: hard-day check-ins (roadmap 2d).
+alter table public.checkins add column if not exists hard_day boolean not null default false;

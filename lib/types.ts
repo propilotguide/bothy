@@ -20,6 +20,10 @@ export type HabitView = {
   done: boolean;
   /** Check-ins this week, not counting the selected day. */
   weekOther: number;
+  /** Of those, how many were the hard-day version. */
+  weekOtherHard: number;
+  /** The selected day was logged as the hard-day version. */
+  hard: boolean;
   /** Days this week (Sunday to Saturday) with a check-in, not counting the selected day. */
   weekDays: string[];
   auto: "steps" | null;

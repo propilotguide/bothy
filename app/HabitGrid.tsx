@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Plus } from "lucide-react";
-import { toggleHabit } from "./actions";
+import { logHabitVersion, toggleHabit } from "./actions";
 import { STEPS_GOAL, type HabitView } from "@/lib/types";
 import HabitIcon from "./HabitIcon";
 import HabitSheet, { type SheetHabit } from "./HabitSheet";
@@ -30,6 +30,9 @@ export default function HabitGrid({ day, habits, steps }: Props) {
   );
   const [order, setOrder] = useState<string[]>(() =>
     orderOf(habits, Object.fromEntries(habits.map((h) => [h.id, h.done])))
+  );
+  const [hard, setHard] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(habits.map((h) => [h.id, h.hard]))
   );
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +90,8 @@ export default function HabitGrid({ day, habits, steps }: Props) {
     const next = { ...done, [h.id]: nextVal };
     setDone(next); // optimistic
     settle(next);
+    const wasHard = !!hard[h.id];
+    if (!nextVal) setHard((m) => ({ ...m, [h.id]: false })); // un-logging clears the hard-day mark
     setBusy(h.id);
     setError(null);
     startTransition(async () => {
@@ -96,11 +101,31 @@ export default function HabitGrid({ day, habits, steps }: Props) {
         const back = { ...next, [h.id]: !nextVal };
         setDone(back);
         settle(back);
+        setHard((m) => ({ ...m, [h.id]: wasHard }));
         setError("Couldn't save. Check your connection and tap again.");
       } finally {
         setBusy(null);
       }
     });
+  }
+
+  /** From the habit page: log the day as the hard-day version, or switch it back to the full habit. */
+  async function logVersion(id: string, asHard: boolean) {
+    const before = { done: !!done[id], hard: !!hard[id] };
+    const next = { ...done, [id]: true };
+    setDone(next);
+    setHard((m) => ({ ...m, [id]: asHard }));
+    settle(next);
+    setError(null);
+    try {
+      await logHabitVersion(id, day, asHard);
+    } catch (e) {
+      const back = { ...done, [id]: before.done };
+      setDone(back);
+      setHard((m) => ({ ...m, [id]: before.hard }));
+      settle(back);
+      throw e;
+    }
   }
 
   const byId = new Map(habits.map((h) => [h.id, h]));
@@ -113,6 +138,8 @@ export default function HabitGrid({ day, habits, steps }: Props) {
           if (!h) return null;
           const isDone = !!done[h.id];
           const count = h.weekOther + (isDone ? 1 : 0);
+          const isHard = isDone && !!hard[h.id];
+          const hardCount = h.weekOtherHard + (isHard ? 1 : 0);
           const hit = count >= h.target;
           let right = hit ? "Target hit" : `${count} of ${h.target}`;
           if (h.auto === "steps" && !isDone && steps != null) {
@@ -145,10 +172,10 @@ export default function HabitGrid({ day, habits, steps }: Props) {
                 <span className="row-main">
                   <span className="row-name">{h.name}</span>
                   <span className="row-meta">
-                    <span className="row-stones" aria-label={`${count} of ${h.target} this week`}>
+                    <span className="row-stones" aria-label={`${count} of ${h.target} this week${hardCount ? `, ${hardCount} hard-day` : ""}`}>
                       {/* One stone per weekly target; days past the target keep adding stones. */}
                       {Array.from({ length: Math.max(h.target, count) }, (_, i) => (
-                        <i key={i} className={i < count ? "on" : ""} />
+                        <i key={i} className={i < count - hardCount ? "on" : i < count ? "on hard" : ""} />
                       ))}
                     </span>
                     <span className={`row-count${hit ? " hit" : ""}`}>{right}</span>
@@ -172,6 +199,8 @@ export default function HabitGrid({ day, habits, steps }: Props) {
       {sheet !== undefined && (
         <HabitSheet
           habit={sheet}
+          today={sheet ? { done: !!done[sheet.id], hard: !!hard[sheet.id] } : undefined}
+          onLogVersion={sheet ? (asHard: boolean) => logVersion(sheet.id, asHard) : undefined}
           day={day}
           onClose={() => setSheet(undefined)}
           onSaved={() => {

@@ -29,12 +29,16 @@ type Props = {
   habit: SheetHabit | null;
   /** The day Today is showing; progress is as of this day. */
   day: string;
+  /** Whether the habit is logged for `day`, and as which version (habit page only). */
+  today?: { done: boolean; hard: boolean };
+  /** Logs `day` as the hard-day version (true) or the full habit (false). */
+  onLogVersion?: (asHard: boolean) => Promise<void>;
   onClose: () => void;
   onSaved: () => void;
 };
 
 /** Bottom sheet on Today: a habit's page (hold a row), its edit form, or a new habit (the add row). */
-export default function HabitSheet({ habit, day, onClose, onSaved }: Props) {
+export default function HabitSheet({ habit, day, today, onLogVersion, onClose, onSaved }: Props) {
   const adding = habit === null;
   const [mode, setMode] = useState<"view" | "edit">(adding ? "edit" : "view");
   const [name, setName] = useState(habit?.name ?? "");
@@ -124,7 +128,14 @@ export default function HabitSheet({ habit, day, onClose, onSaved }: Props) {
       <div className="sheet-backdrop" onClick={onClose}>
         <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onClick={(e) => e.stopPropagation()}>
           <div className="sheet-grip" aria-hidden="true" />
-          <HabitPage habit={habit} day={day} onEdit={() => setMode("edit")} onClose={onClose} />
+          <HabitPage
+            habit={habit}
+            day={day}
+            today={today}
+            onLogVersion={onLogVersion}
+            onEdit={() => setMode("edit")}
+            onClose={onClose}
+          />
         </div>
       </div>
     );

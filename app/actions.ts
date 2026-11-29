@@ -30,6 +30,23 @@ export async function toggleHabit(habitId: string, day: string, done: boolean) {
   revalidatePath("/");
 }
 
+/**
+ * Logs a habit for the day as its hard-day version (hard = true) or as the full habit (hard = false).
+ * Either way it counts toward the weekly target and lays a stone.
+ */
+export async function logHabitVersion(habitId: string, day: string, hard: boolean) {
+  if (!isIsoDay(day)) throw new Error("Bad date");
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase
+    .from("checkins")
+    .upsert(
+      { user_id: user.id, habit_id: habitId, day, source: "app", hard_day: Boolean(hard) },
+      { onConflict: "habit_id,day" }
+    );
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+}
+
 export async function saveWords(day: string, words: string) {
   if (!isIsoDay(day)) throw new Error("Bad date");
   const { supabase, user } = await requireUser();
