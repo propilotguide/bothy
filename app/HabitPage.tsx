@@ -11,7 +11,7 @@ function shortDate(day: string): string {
   return `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`;
 }
 
-/** The habit's own page (hold a row): its lines in Kyle's words, stones laid and recent weeks. */
+/** The habit's own page (tap a row): its lines in Kyle's words, stones laid and recent weeks. */
 export default function HabitPage({
   habit,
   day,
@@ -123,7 +123,7 @@ export default function HabitPage({
       {logError && <p className="error" role="alert">{logError}</p>}
 
       {failed ? (
-        <p className="error" role="alert">Couldn&apos;t load progress. Close and hold the row again.</p>
+        <p className="error" role="alert">Couldn&apos;t load progress. Close and tap the row again.</p>
       ) : !p ? (
         <div className="hp-card hp-loading" aria-busy="true">Loading…</div>
       ) : (

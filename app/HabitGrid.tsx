@@ -16,8 +16,6 @@ type Props = {
 
 /** How long a just-tapped row stays put before it slides to its new place. */
 const SETTLE_MS = 700;
-/** Holding a row this long opens its edit sheet instead of logging it. */
-const HOLD_MS = 450;
 
 function orderOf(habits: HabitView[], done: Record<string, boolean>) {
   // Not-done first, each group in the user's own order.
@@ -41,43 +39,22 @@ export default function HabitGrid({ day, habits, steps }: Props) {
   const router = useRouter();
   // undefined = closed, null = adding, a habit = editing it.
   const [sheet, setSheet] = useState<SheetHabit | null | undefined>(undefined);
-  const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
-  const held = useRef(false);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
-    if (hold.current) clearTimeout(hold.current.t);
   }, []);
 
-  function startHold(h: HabitView, e: React.PointerEvent) {
-    held.current = false;
-    if (hold.current) clearTimeout(hold.current.t);
-    const t = setTimeout(() => {
-      held.current = true;
-      hold.current = null;
-      navigator.vibrate?.(10);
-      setSheet({
-        id: h.id,
-        name: h.name,
-        slug: h.slug,
-        target: h.target,
-        icon: h.icon,
-        whenCue: h.whenCue,
-        because: h.because,
-        hardDay: h.hardDay,
-      });
-    }, HOLD_MS);
-    hold.current = { t, x: e.clientX, y: e.clientY };
-  }
-
-  function moveHold(e: React.PointerEvent) {
-    // Scrolling cancels the hold.
-    if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 10) endHold();
-  }
-
-  function endHold() {
-    if (hold.current) clearTimeout(hold.current.t);
-    hold.current = null;
+  function openPage(h: HabitView) {
+    setSheet({
+      id: h.id,
+      name: h.name,
+      slug: h.slug,
+      target: h.target,
+      icon: h.icon,
+      whenCue: h.whenCue,
+      because: h.because,
+      hardDay: h.hardDay,
+    });
   }
 
   function settle(next: Record<string, boolean>) {
@@ -146,25 +123,13 @@ export default function HabitGrid({ day, habits, steps }: Props) {
             right = `${(steps / 1000).toFixed(1)}k of ${STEPS_GOAL / 1000}k`;
           }
           return (
-            <li key={h.id}>
+            <li key={h.id} className="row-item">
+              {/* Tapping the row opens the habit's page; the circle on the right logs it. */}
               <button
                 type="button"
                 className={`row${isDone ? " done" : ""}`}
-                aria-pressed={isDone}
-                aria-busy={busy === h.id}
-                onClick={() => {
-                  if (held.current) {
-                    held.current = false; // the hold opened the sheet; don't also log it
-                    return;
-                  }
-                  toggle(h);
-                }}
-                onPointerDown={(e) => startHold(h, e)}
-                onPointerMove={moveHold}
-                onPointerUp={endHold}
-                onPointerCancel={endHold}
-                onPointerLeave={endHold}
-                onContextMenu={(e) => e.preventDefault()}
+                aria-label={`${h.name}: open habit page`}
+                onClick={() => openPage(h)}
               >
                 <span className="row-icon">
                   <HabitIcon name={h.name} slug={h.slug} icon={h.icon} />
@@ -181,7 +146,19 @@ export default function HabitGrid({ day, habits, steps }: Props) {
                     <span className={`row-count${hit ? " hit" : ""}`}>{right}</span>
                   </span>
                 </span>
-                <span className="row-check" aria-hidden="true">
+              </button>
+              <button
+                type="button"
+                className={`row-check${isDone ? " done" : ""}`}
+                aria-pressed={isDone}
+                aria-busy={busy === h.id}
+                aria-label={isDone ? `${h.name}: done today, tap to undo` : `Mark ${h.name} done`}
+                onClick={() => {
+                  navigator.vibrate?.(10);
+                  toggle(h);
+                }}
+              >
+                <span className="row-check-dot" aria-hidden="true">
                   <Check size={18} strokeWidth={3} />
                 </span>
               </button>

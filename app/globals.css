@@ -103,7 +103,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding-top: 4px; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(40px); opacity: 0.6; } }
-.row[aria-busy="true"] { opacity: 0.85; }
+.row-check[aria-busy="true"] { opacity: 0.85; }
 .row-icon {
   width: 44px; height: 44px; flex: none; border-radius: 14px; background: #22252b; color: var(--lime);
   display: flex; align-items: center; justify-content: center;
@@ -120,16 +120,27 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .row-stones i.on { background: var(--lime); border: 1px solid var(--lime); }
 .row-count { flex: none; font-size: 12px; font-weight: 600; color: var(--muted); }
 .row-count.hit { color: var(--lime); }
+/* The check is its own button over the right edge of the row: the full row height, 68px wide, so a thumb finds it without aiming. */
+.row-item { position: relative; }
+.row-item .row { padding-right: 74px; }
 .row-check {
-  flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border-strong);
-  display: flex; align-items: center; justify-content: center; color: transparent;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 68px; padding: 0 14px 0 0; border: none; background: none;
+  display: flex; align-items: center; justify-content: flex-end; cursor: pointer; border-radius: 0 20px 20px 0;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
 }
+.row-check-dot {
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-strong); background: #1d2026;
+  display: flex; align-items: center; justify-content: center; color: #4a505a;
+  transition: transform 120ms ease, background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.row-check:active .row-check-dot { transform: scale(0.88); border-color: var(--lime); color: var(--lime); }
+.row-check.done .row-check-dot { background: var(--bg); border-color: var(--bg); color: var(--lime); animation: check-pop 280ms ease; }
 .row.done { background: var(--lime); border-color: var(--lime); color: var(--bg); animation: pop 260ms ease; }
 .row.done .row-icon { background: rgba(16, 18, 20, 0.12); color: var(--bg); }
 .row.done .row-stones i { border-color: rgba(16, 18, 20, 0.3); }
 .row.done .row-stones i.on { background: var(--bg); border-color: var(--bg); }
 .row.done .row-count { color: var(--lime-ink); }
-.row.done .row-check { background: var(--bg); border-color: var(--bg); color: var(--lime); }
+@keyframes check-pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @keyframes pop { 0% { transform: scale(0.97); } 60% { transform: scale(1.01); } 100% { transform: scale(1); } }
 
 /* ---------- tab bar ---------- */
@@ -283,7 +294,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .frame-line input::placeholder { color: #4a505a; }
 .frame-line:focus-within span { color: var(--lime); }
 
-/* ---------- habit page (hold a row) ---------- */
+/* ---------- habit page (tap a row) ---------- */
 .hp-head { display: flex; align-items: center; gap: 12px; }
 .hp-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .hp-edit { flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: none; color: var(--soft); font: 600 14px var(--body); cursor: pointer; }

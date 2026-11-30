@@ -37,7 +37,7 @@ type Props = {
   onSaved: () => void;
 };
 
-/** Bottom sheet on Today: a habit's page (hold a row), its edit form, or a new habit (the add row). */
+/** Bottom sheet on Today: a habit's page (tap a row), its edit form, or a new habit (the add row). */
 export default function HabitSheet({ habit, day, today, onLogVersion, onClose, onSaved }: Props) {
   const adding = habit === null;
   const [mode, setMode] = useState<"view" | "edit">(adding ? "edit" : "view");
