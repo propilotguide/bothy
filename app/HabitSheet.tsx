@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { addHabit, updateHabit, type HabitPatch } from "./habits/actions";
 import { ICONS, ICON_KEYS, guessIcon } from "./HabitIcon";
 import HabitPage from "./HabitPage";
@@ -16,13 +16,46 @@ export type SheetHabit = {
   hardDay: string | null;
 };
 
-/** Bothy's own habit framework: three optional lines under the habit's name. */
+/**
+ * Bothy's habit breakdown: why it matters, when, and the weekly target (plus an optional hard-day version).
+ * Each part asks a plain question and offers sentence starters, so it's quick to write and reads well to someone else.
+ */
 const LINES = [
-  { key: "whenCue", field: "when_cue", label: "When…", placeholder: "when I get home" },
-  { key: "because", field: "because", label: "Because…", placeholder: "I want to be strong into my 60s" },
-  { key: "hardDay", field: "hard_day", label: "On a hard day…", placeholder: "20 in the hotel room" },
+  {
+    key: "because",
+    field: "because",
+    label: "Why it matters",
+    question: "Why does this habit matter to you?",
+    help: "Write it so someone else would get it. Who is it for, and what changes when you do it?",
+    placeholder: "I want to keep up with my kids and still be strong into my 60s.",
+    starters: ["This matters because", "It's for", "When I skip it,", "A year from now,"],
+    max: 280,
+    multiline: true,
+  },
+  {
+    key: "whenCue",
+    field: "when_cue",
+    label: "When",
+    question: "When and where will you do it?",
+    help: "Tie it to something that already happens in your day.",
+    placeholder: "After I get home, before dinner",
+    starters: ["After", "Before", "At", "When I get"],
+    max: 120,
+    multiline: false,
+  },
+  {
+    key: "hardDay",
+    field: "hard_day",
+    label: "On a hard day",
+    question: "What's the smallest version that still counts?",
+    help: "Optional. For travel days, long shifts and bad nights.",
+    placeholder: "20 pushups in the hotel room",
+    starters: ["Just", "10 minutes of", "Even on the road,"],
+    max: 120,
+    multiline: false,
+  },
 ] as const;
-type LineKey = (typeof LINES)[number]["key"];
+export type LineKey = (typeof LINES)[number]["key"];
 
 type Props = {
   /** The habit to show, or null to add a new one. */
@@ -41,6 +74,9 @@ type Props = {
 export default function HabitSheet({ habit, day, today, onLogVersion, onClose, onSaved }: Props) {
   const adding = habit === null;
   const [mode, setMode] = useState<"view" | "edit">(adding ? "edit" : "view");
+  // Which part to jump to when opening the form from a prompt on the habit page.
+  const [focus, setFocus] = useState<LineKey | null>(null);
+  const fieldRefs = useRef<Partial<Record<LineKey, HTMLInputElement | HTMLTextAreaElement | null>>>({});
   const [name, setName] = useState(habit?.name ?? "");
   const [target, setTarget] = useState(habit?.target ?? 3);
   const [icon, setIcon] = useState<string | null>(
@@ -69,6 +105,26 @@ export default function HabitSheet({ habit, day, today, onLogVersion, onClose, o
       document.body.style.overflow = prev;
     };
   }, [onClose]);
+
+  useEffect(() => {
+    if (mode !== "edit" || !focus) return;
+    const el = fieldRefs.current[focus];
+    el?.focus();
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [mode, focus]);
+
+  /** Adds a sentence starter to a part and puts the cursor after it. */
+  function addStarter(key: LineKey, starter: string, max: number) {
+    const cur = lines[key].trimEnd();
+    const next = (cur ? `${cur} ${starter} ` : `${starter} `).slice(0, max);
+    setLines({ ...lines, [key]: next });
+    requestAnimationFrame(() => {
+      const el = fieldRefs.current[key];
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(next.length, next.length);
+    });
+  }
 
   function save() {
     const n = name.trim();
@@ -133,7 +189,10 @@ export default function HabitSheet({ habit, day, today, onLogVersion, onClose, o
             day={day}
             today={today}
             onLogVersion={onLogVersion}
-            onEdit={() => setMode("edit")}
+            onEdit={(part?: LineKey) => {
+              setFocus(part ?? null);
+              setMode("edit");
+            }}
             onClose={onClose}
           />
         </div>
@@ -170,28 +229,63 @@ export default function HabitSheet({ habit, day, today, onLogVersion, onClose, o
           onKeyDown={(e) => e.key === "Enter" && save()}
         />
 
-        <div className="frame-lines">
-          {LINES.map((l) => (
-            <label key={l.key} className="frame-line">
-              <span>{l.label}</span>
-              <input
+        {LINES.map((l, i) => (
+          <Fragment key={l.key}>
+          <div className="part">
+            <label className="part-q" htmlFor={`part-${l.key}`}>
+              <span className="part-n">{i === 2 ? "+" : i + 1}</span>
+              {l.question}
+            </label>
+            <p className="part-help">{l.help}</p>
+            {l.multiline ? (
+              <textarea
+                id={`part-${l.key}`}
+                ref={(el) => { fieldRefs.current[l.key] = el; }}
+                className="part-input"
+                rows={3}
                 value={lines[l.key]}
                 placeholder={l.placeholder}
-                maxLength={120}
+                maxLength={l.max}
                 onChange={(e) => setLines({ ...lines, [l.key]: e.target.value })}
               />
-            </label>
-          ))}
-        </div>
-
-        <div className="edit-line">
-          <span className="muted">Weekly target</span>
-          <div className="stepper" role="group" aria-label="Weekly target">
-            <button type="button" aria-label="Fewer per week" disabled={target <= 1} onClick={() => setTarget(target - 1)}>−</button>
-            <span aria-live="polite">{target} / week</span>
-            <button type="button" aria-label="More per week" disabled={target >= 7} onClick={() => setTarget(target + 1)}>+</button>
+            ) : (
+              <input
+                id={`part-${l.key}`}
+                ref={(el) => { fieldRefs.current[l.key] = el; }}
+                className="part-input"
+                value={lines[l.key]}
+                placeholder={l.placeholder}
+                maxLength={l.max}
+                onChange={(e) => setLines({ ...lines, [l.key]: e.target.value })}
+              />
+            )}
+            <div className="starters" role="group" aria-label="Sentence starters">
+              {l.starters.map((st) => (
+                <button key={st} type="button" onClick={() => addStarter(l.key, st, l.max)}>
+                  {st}…
+                </button>
+              ))}
+              {l.multiline && lines[l.key].length > l.max - 60 && (
+                <span className="part-count">{l.max - lines[l.key].length} left</span>
+              )}
+            </div>
           </div>
-        </div>
+            {i === 1 && (
+              <div className="part">
+                <div className="part-q">
+                  <span className="part-n">3</span>
+                  How many days a week is realistic?
+                </div>
+                <p className="part-help">Pick a number you&apos;ll actually hit. You can raise it later.</p>
+                <div className="stepper" role="group" aria-label="Weekly target">
+                  <button type="button" aria-label="Fewer per week" disabled={target <= 1} onClick={() => setTarget(target - 1)}>−</button>
+                  <span aria-live="polite">{target} / week</span>
+                  <button type="button" aria-label="More per week" disabled={target >= 7} onClick={() => setTarget(target + 1)}>+</button>
+                </div>
+              </div>
+            )}
+          </Fragment>
+        ))}
 
         <div className="icon-grid" role="group" aria-label="Icon">
           {ICON_KEYS.map((k) => {

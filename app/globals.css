@@ -299,9 +299,32 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .hp-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .hp-edit { flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: none; color: var(--soft); font: 600 14px var(--body); cursor: pointer; }
 .hp-close { flex: none; width: 40px; height: 40px; border-radius: 50%; border: none; background: #22252b; color: var(--soft); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.hp-line { margin: 0; font-size: 15px; line-height: 1.55; color: var(--soft); }
-.hp-k { color: var(--muted); }
-.hp-prompt { align-self: flex-start; background: none; border: 1px dashed var(--border-strong); border-radius: 12px; color: var(--muted); font: 500 14px var(--body); padding: 10px 14px; cursor: pointer; }
+/* The breakdown on the habit page: why (largest), then when and target side by side. */
+.hp-why { border-color: #2e3340; }
+.hp-why-text { margin: 8px 0 0; font-family: var(--display); font-size: 19px; font-weight: 600; line-height: 1.4; letter-spacing: -0.1px; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.hp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hp-part-text { margin: 6px 0 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.hp-ask { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; margin-top: 6px; padding: 0; background: none; border: none; color: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+.hp-ask-q { font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--soft); }
+.hp-why .hp-ask-q { font-family: var(--display); font-size: 18px; font-weight: 600; }
+.hp-ask-cta { font-size: 13px; font-weight: 600; color: var(--lime); }
+.hp-hard-add { flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.hp-hard-add .hp-hard-text { color: var(--muted); font-size: 14px; }
+
+/* The edit form: each part asks a question, with sentence starters underneath. */
+.part { display: flex; flex-direction: column; gap: 6px; }
+.part-q { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 16px; font-weight: 700; color: var(--text); }
+.part-n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #22252b; color: var(--lime); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.part:focus-within .part-n { background: var(--lime); color: var(--bg); }
+.part-help { margin: 0 0 2px 32px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.part-input { width: 100%; border: 1px solid var(--border); border-radius: 12px; background: #0b0c0e; color: var(--text); font: 15px/1.45 var(--body); padding: 11px 12px; outline: none; resize: none; }
+input.part-input { height: 46px; }
+.part-input:focus { border-color: var(--lime); }
+.part-input::placeholder { color: #4a505a; }
+.starters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.starters button { min-height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: none; color: var(--soft); font: 500 13px var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.starters button:active { border-color: var(--lime); color: var(--lime); }
+.part-count { margin-left: auto; font-size: 12px; color: var(--muted); }
 .hp-card { background: #0b0c0e; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
 .hp-loading { color: var(--muted); font-size: 14px; min-height: 96px; }
 .hp-stats { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
@@ -324,3 +347,4 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .hp-hard-btn { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: none; border: none; padding: 4px 0; color: inherit; text-align: left; cursor: pointer; min-height: 44px; }
 .hp-hard-btn .hp-label { color: var(--lime); }
 .hp-hard-text { font-size: 15px; color: var(--soft); }
+.part .stepper { align-self: flex-start; margin-left: 32px; }

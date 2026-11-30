@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import HabitIcon from "./HabitIcon";
 import { habitProgress, type HabitProgress } from "./habits/progress";
-import type { SheetHabit } from "./HabitSheet";
+import type { LineKey, SheetHabit } from "./HabitSheet";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -24,7 +24,8 @@ export default function HabitPage({
   day: string;
   today?: { done: boolean; hard: boolean };
   onLogVersion?: (asHard: boolean) => Promise<void>;
-  onEdit: () => void;
+  /** Opens the edit form, optionally jumping to one part of the breakdown. */
+  onEdit: (part?: LineKey) => void;
   onClose: () => void;
 }) {
   const [p, setP] = useState<HabitProgress | null>(null);
@@ -56,12 +57,6 @@ export default function HabitPage({
     };
   }, [habit.id, day, habit.target, reload]);
 
-  const parts = [
-    habit.whenCue && { k: "When", v: habit.whenCue },
-    habit.because && { k: "because", v: habit.because },
-    habit.hardDay && { k: "on a hard day", v: habit.hardDay },
-  ].filter(Boolean) as { k: string; v: string }[];
-
   return (
     <>
       <div className="hp-head">
@@ -69,24 +64,47 @@ export default function HabitPage({
           <HabitIcon name={habit.name} slug={habit.slug} icon={habit.icon} />
         </span>
         <h2 id="sheet-title" className="sheet-title hp-name">{habit.name}</h2>
-        <button type="button" className="hp-edit" onClick={onEdit}>Edit</button>
+        <button type="button" className="hp-edit" onClick={() => onEdit()}>Edit</button>
         <button type="button" className="hp-close" aria-label="Close" onClick={onClose}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
 
-      {parts.length > 0 ? (
-        <p className="hp-line">
-          {parts.map((x, i) => (
-            <span key={x.k}>
-              {i > 0 && " · "}
-              <span className="hp-k">{x.k}</span> {x.v}
-            </span>
-          ))}
-        </p>
-      ) : (
-        <button type="button" className="hp-prompt" onClick={onEdit}>
-          Add when, because and a hard-day version
+      {/* The breakdown: why it matters first and largest, then when and the weekly target. */}
+      <div className="hp-card hp-why">
+        <div className="hp-label">Why it matters</div>
+        {habit.because ? (
+          <p className="hp-why-text">{habit.because}</p>
+        ) : (
+          <button type="button" className="hp-ask" onClick={() => onEdit("because")}>
+            <span className="hp-ask-q">Why does this habit matter to you?</span>
+            <span className="hp-ask-cta">Write your reason</span>
+          </button>
+        )}
+      </div>
+
+      <div className="hp-pair">
+        <div className="hp-card">
+          <div className="hp-label">When</div>
+          {habit.whenCue ? (
+            <p className="hp-part-text">{habit.whenCue}</p>
+          ) : (
+            <button type="button" className="hp-ask" onClick={() => onEdit("whenCue")}>
+              <span className="hp-ask-q">When and where?</span>
+              <span className="hp-ask-cta">Add it</span>
+            </button>
+          )}
+        </div>
+        <div className="hp-card">
+          <div className="hp-label">Target</div>
+          <p className="hp-part-text">{habit.target} {habit.target === 1 ? "day" : "days"} a week</p>
+        </div>
+      </div>
+
+      {!habit.hardDay && (
+        <button type="button" className="hp-hard hp-hard-add" onClick={() => onEdit("hardDay")}>
+          <span className="hp-label">On a hard day</span>
+          <span className="hp-hard-text">What&apos;s the smallest version that still counts? Add it</span>
         </button>
       )}
 

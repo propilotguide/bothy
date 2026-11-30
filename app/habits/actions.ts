@@ -45,9 +45,16 @@ export type HabitPatch = {
   hard_day?: string | null;
 };
 
-/** The optional framework lines: trimmed, capped, and empty saved as null. */
-function cleanLine(v: string | null | undefined): string | null {
-  const t = (v ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+/** Character caps for the framework lines. The why gets room to be read by someone else. */
+const LINE_MAX = { when_cue: 120, because: 280, hard_day: 120 } as const;
+
+/** The optional framework lines: trimmed, capped, and empty saved as null. The why keeps its line breaks. */
+function cleanLine(v: string | null | undefined, k: keyof typeof LINE_MAX = "when_cue"): string | null {
+  const raw = v ?? "";
+  const t = (k === "because"
+    ? raw.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").split("\n").map((l) => l.trim()).join("\n")
+    : raw.replace(/\s+/g, " ")
+  ).trim().slice(0, LINE_MAX[k]);
   return t || null;
 }
 
@@ -72,7 +79,7 @@ export async function updateHabit(id: string, patch: HabitPatch) {
     update.icon = patch.icon;
   }
   for (const k of ["when_cue", "because", "hard_day"] as const) {
-    if (patch[k] !== undefined) update[k] = cleanLine(patch[k]);
+    if (patch[k] !== undefined) update[k] = cleanLine(patch[k], k);
   }
   if (!Object.keys(update).length) return;
 
@@ -112,9 +119,9 @@ export async function addHabit(input: {
       travel_ok: input.travel_ok,
       sort,
       icon: input.icon && ICONS[input.icon] ? input.icon : null,
-      when_cue: cleanLine(input.when_cue),
-      because: cleanLine(input.because),
-      hard_day: cleanLine(input.hard_day),
+      when_cue: cleanLine(input.when_cue, "when_cue"),
+      because: cleanLine(input.because, "because"),
+      hard_day: cleanLine(input.hard_day, "hard_day"),
     });
   if (error) return { error: error.message };
   refresh();
