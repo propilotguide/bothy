@@ -83,6 +83,7 @@ export default function HabitSheet({ habit, day, today, onLogVersion, onClose, o
     habit ? (habit.icon && ICONS[habit.icon] ? habit.icon : guessIcon(habit.name, habit.slug)) : null
   );
   const [iconTouched, setIconTouched] = useState(false);
+  const [iconsOpen, setIconsOpen] = useState(false);
   const [lines, setLines] = useState<Record<LineKey, string>>({
     whenCue: habit?.whenCue ?? "",
     because: habit?.because ?? "",
@@ -94,6 +95,7 @@ export default function HabitSheet({ habit, day, today, onLogVersion, onClose, o
 
   // While adding, suggest an icon from the name until one is tapped.
   const shownIcon = adding && !iconTouched ? guessIcon(name, "") : icon;
+  const ShownIcon = shownIcon && ICONS[shownIcon] ? ICONS[shownIcon].Icon : null;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -217,17 +219,52 @@ export default function HabitSheet({ habit, day, today, onLogVersion, onClose, o
           </button>
         </div>
 
-        <label className="sr-only" htmlFor="sheet-name">Habit name</label>
-        <input
-          id="sheet-name"
-          className="edit-name"
-          placeholder="Sleep score 85+"
-          value={name}
-          maxLength={40}
-          autoFocus={adding}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && save()}
-        />
+        {/* Icon sits beside the name; tap it to open the picker, which closes once one is chosen. */}
+        <div className="name-row">
+          <button
+            type="button"
+            className={`icon-btn${iconsOpen ? " open" : ""}`}
+            aria-label="Change icon"
+            aria-expanded={iconsOpen}
+            onClick={() => setIconsOpen((o) => !o)}
+          >
+            {ShownIcon && <ShownIcon size={22} strokeWidth={2.2} aria-hidden="true" />}
+          </button>
+          <label className="sr-only" htmlFor="sheet-name">Habit name</label>
+          <input
+            id="sheet-name"
+            className="edit-name"
+            placeholder="Sleep score 85+"
+            value={name}
+            maxLength={40}
+            autoFocus={adding}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && save()}
+          />
+        </div>
+        {iconsOpen && (
+          <div className="icon-grid" role="group" aria-label="Icon">
+            {ICON_KEYS.map((k) => {
+              const { Icon, label } = ICONS[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className={k === shownIcon ? "on" : ""}
+                  aria-label={label}
+                  aria-pressed={k === shownIcon}
+                  onClick={() => {
+                    setIcon(k);
+                    setIconTouched(true);
+                    setIconsOpen(false);
+                  }}
+                >
+                  <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {LINES.map((l, i) => (
           <Fragment key={l.key}>
@@ -286,27 +323,6 @@ export default function HabitSheet({ habit, day, today, onLogVersion, onClose, o
             )}
           </Fragment>
         ))}
-
-        <div className="icon-grid" role="group" aria-label="Icon">
-          {ICON_KEYS.map((k) => {
-            const { Icon, label } = ICONS[k];
-            return (
-              <button
-                key={k}
-                type="button"
-                className={k === shownIcon ? "on" : ""}
-                aria-label={label}
-                aria-pressed={k === shownIcon}
-                onClick={() => {
-                  setIcon(k);
-                  setIconTouched(true);
-                }}
-              >
-                <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
-              </button>
-            );
-          })}
-        </div>
 
         {error && <p className="error" role="alert">{error}</p>}
 

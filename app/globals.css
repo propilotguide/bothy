@@ -252,6 +252,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   color: var(--lime); display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .icon-btn.open { border-color: var(--lime); }
+.name-row { display: flex; align-items: center; gap: 10px; }
 .icon-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .icon-grid button {
   aspect-ratio: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: #0b0c0e;
