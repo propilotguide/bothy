@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { todayIn, weekStart } from "@/lib/dates";
+import { addDays, todayIn, weekStart } from "@/lib/dates";
+import { ENERGY_LABELS, MOOD_LABELS } from "@/lib/journal";
 
 export const dynamic = "force-dynamic";
 
@@ -37,16 +38,20 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
   const [{ data: days }, { data: weeks }] = await Promise.all([
     supabase
       .from("days")
-      .select("day, words, rating")
+      .select("day, words, mood, energy")
       .gte("day", first)
       .lte("day", last)
       .order("day", { ascending: false }),
     supabase.from("weeks").select("week_start, reflection").gte("week_start", weekStart(first)).lte("week_start", last),
   ]);
 
-  const entries = (days ?? []).filter((d) => (d.words && d.words.trim()) || d.rating);
-  const rated = entries.filter((d) => d.rating);
-  const avg = rated.length ? rated.reduce((s, d) => s + (d.rating as number), 0) / rated.length : null;
+  const yesterday = addDays(today, -1);
+  const entries = (days ?? []).filter((d) => (d.words && d.words.trim()) || d.mood || d.energy);
+  const rated = entries.filter((d) => d.mood);
+  const avg = rated.length ? rated.reduce((s, d) => s + (d.mood as number), 0) / rated.length : null;
+  const todayEntry = (days ?? []).find((d) => d.day === today);
+  const wroteToday = Boolean(todayEntry && ((todayEntry.words && todayEntry.words.trim()) || todayEntry.mood));
+  const editHref = (day: string) => (day === today ? "/reflect" : day === yesterday ? `/reflect?day=${yesterday}` : null);
   const reflections = new Map((weeks ?? []).filter((w) => w.reflection?.trim()).map((w) => [w.week_start, w.reflection as string]));
 
   // Group by week (Sunday start), newest first. Include weeks that only have a reflection.
@@ -67,6 +72,13 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
+      {month === thisMonth && (
+        <Link href="/reflect" className="reflect-cta">
+          <span className="reflect-cta-t">{wroteToday ? "Keep writing tonight" : "Reflect on today"}</span>
+          <span className="reflect-cta-s">Mood, energy and a few lines about the day</span>
+        </Link>
+      )}
+
       <nav className="month-nav" aria-label="Month">
         <Link href={`/journal?month=${prev}`} aria-label="Previous month">‹</Link>
         <span>{label}</span>
@@ -84,12 +96,12 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
         </div>
         <div className="card">
           <div className="stat-n">{avg ? avg.toFixed(1) : "–"}</div>
-          <div className="stat-l">average day</div>
+          <div className="stat-l">average mood</div>
         </div>
       </div>
 
       {ordered.length === 0 && (
-        <p className="muted">Nothing yet for {label}. Your one line and day rating from the Today screen show up here.</p>
+        <p className="muted">Nothing yet for {label}. Tap Reflect on today to write your first entry.</p>
       )}
 
       {ordered.map(([sunday, items]) => (
@@ -105,10 +117,16 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
               {items.map((e) => (
                 <li key={e.day} className="entry">
                   <div className="entry-day">{dayLabel(e.day)}</div>
-                  <div className={`entry-rating${e.rating ? ` r${e.rating}` : ""}`} aria-label={e.rating ? `Rated ${e.rating} of 5` : "Not rated"}>
-                    {e.rating ?? "·"}
+                  <div className={`entry-rating${e.mood ? ` r${e.mood}` : ""}`} aria-label={e.mood ? `Mood ${e.mood} of 5, ${MOOD_LABELS[e.mood - 1]}` : "No mood"}>
+                    {e.mood ?? "·"}
                   </div>
-                  <div className="entry-words">{e.words?.trim() || <span className="muted">No line</span>}</div>
+                  <div className="entry-body">
+                    {e.energy && <div className="entry-energy">Energy {e.energy} · {ENERGY_LABELS[e.energy - 1]}</div>}
+                    <div className="entry-words">{e.words?.trim() || <span className="muted">Nothing written</span>}</div>
+                    {editHref(e.day) && (
+                      <Link href={editHref(e.day)!} className="entry-edit">{e.day === today ? "Keep writing" : "Edit"}</Link>
+                    )}
+                  </div>
                 </li>
               ))}
             </ol>

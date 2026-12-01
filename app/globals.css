@@ -349,3 +349,39 @@ input.part-input { height: 46px; }
 .hp-hard-btn .hp-label { color: var(--lime); }
 .hp-hard-text { font-size: 15px; color: var(--soft); }
 .part .stepper { align-self: flex-start; margin-left: 32px; }
+
+/* ---------- evening journal (Reflect) ---------- */
+.reflect-mode { display: flex; flex-direction: column; gap: 22px; margin-bottom: -60px; }
+.reflect-bar { display: flex; justify-content: space-between; align-items: center; margin: -8px 0 -6px; }
+.reflect-done, .reflect-switch {
+  min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; text-decoration: none;
+}
+.reflect-done { color: var(--lime); }
+.reflect-switch { color: var(--muted); }
+.journal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.journal-status { font-size: 12px; color: var(--muted); }
+.prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+.prompt {
+  min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--soft); font-size: 14px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.prompt:active { transform: scale(0.96); }
+.journal-box {
+  width: 100%; min-height: 40dvh; resize: none; overflow: hidden; border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px; font-size: 17px; line-height: 1.55; background: var(--surface); color: var(--text); white-space: pre-wrap;
+}
+.journal-box:focus { outline: none; border-color: var(--border-strong); }
+.journal-box::placeholder { color: var(--muted); }
+
+.reflect-cta {
+  display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 20px; background: var(--lime); color: var(--bg);
+  text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.reflect-cta:active { transform: scale(0.98); }
+.reflect-cta-t { font-family: var(--display); font-size: 20px; font-weight: 700; }
+.reflect-cta-s { font-size: 13px; color: var(--lime-ink); font-weight: 500; }
+.entry-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.entry-body .entry-words { white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry-energy { font-size: 12px; color: var(--muted); font-weight: 600; padding-top: 7px; }
+.entry-energy + .entry-words { padding-top: 0; }
+.entry-edit { font-size: 13px; font-weight: 600; text-decoration: none; align-self: flex-start; min-height: 32px; display: inline-flex; align-items: center; }

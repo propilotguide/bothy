@@ -12,7 +12,7 @@ const TABS = [
 
 export default function TabBar() {
   const path = usePathname() ?? "/";
-  if (path.startsWith("/login") || path.startsWith("/auth")) return null;
+  if (path.startsWith("/login") || path.startsWith("/auth") || path.startsWith("/reflect")) return null;
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map(({ href, label, Icon, match }) => {

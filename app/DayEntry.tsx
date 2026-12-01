@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveWords, setRating } from "./actions";
+import { saveWords, setDayScale } from "./actions";
+import { ENTRY_MAX, MOOD_LABELS } from "@/lib/journal";
 
 type Props = { day: string; initialWords: string; initialRating: number | null };
 
-const LABELS = ["Rough", "Meh", "Okay", "Good", "Great"];
 
 export default function DayEntry({ day, initialWords, initialRating }: Props) {
   const [rating, setLocalRating] = useState<number | null>(initialRating);
@@ -22,7 +22,7 @@ export default function DayEntry({ day, initialWords, initialRating }: Props) {
     setError(null);
     startTransition(async () => {
       try {
-        await setRating(day, next);
+        await setDayScale(day, "mood", next);
       } catch {
         setLocalRating(prev);
         setError("Rating didn't save. Tap again.");
@@ -46,7 +46,7 @@ export default function DayEntry({ day, initialWords, initialRating }: Props) {
     <section className="section">
       <h2 className="section-title">How was the day?</h2>
       <div className="rating" role="group" aria-label="Rate the day from 1 to 5">
-        {LABELS.map((label, i) => {
+        {MOOD_LABELS.map((label, i) => {
           const n = i + 1;
           const on = rating === n;
           return (
@@ -76,7 +76,7 @@ export default function DayEntry({ day, initialWords, initialRating }: Props) {
           id="words"
           rows={2}
           value={words}
-          maxLength={500}
+          maxLength={ENTRY_MAX}
           placeholder="What do you want to remember?"
           onChange={(e) => {
             setWords(e.target.value);

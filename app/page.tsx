@@ -39,7 +39,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       .eq("archived", false)
       .order("sort"),
     supabase.from("checkins").select("habit_id, day, hard_day").gte("day", start).lte("day", end),
-    supabase.from("days").select("day, words, rating, sleep_minutes, steps").in("day", [day, lastYear]),
+    supabase.from("days").select("day, words, mood, sleep_minutes, steps").in("day", [day, lastYear]),
     supabase.from("weeks").select("reflection").eq("week_start", start).maybeSingle(),
   ]);
 
@@ -120,7 +120,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         key={`entry-${day}`}
         day={day}
         initialWords={entry?.words ?? ""}
-        initialRating={entry?.rating ?? null}
+        initialRating={entry?.mood ?? null}
       />
 
       {isSunday && <Reflection key={`week-${start}`} weekStart={start} initial={week?.reflection ?? ""} />}

@@ -152,3 +152,29 @@ alter table public.habits
 
 -- Added 28 Nov 2026: hard-day check-ins (roadmap 2d).
 alter table public.checkins add column if not exists hard_day boolean not null default false;
+
+-- Added 30 Nov 2026: evening journal (roadmap 3a).
+-- Mood replaces the old 1-5 day rating (existing ratings were copied into mood); rating is kept as history only.
+-- Energy is a second one-tap 1-5 scale. `words` now holds the whole free-written entry (app caps it at 10,000 characters).
+alter table public.days
+  add column if not exists mood int check (mood between 1 and 5),
+  add column if not exists energy int check (energy between 1 and 5);
+
+update public.days set mood = rating where mood is null and rating is not null;
+
+-- A line from a day's entry tagged to a habit (roadmap 3e; shown on the habit's page in 2e).
+create table if not exists public.journal_tags (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade,
+  day date not null,
+  habit_id uuid not null references public.habits on delete cascade,
+  line text not null check (char_length(line) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists journal_tags_habit on public.journal_tags (habit_id, day);
+create index if not exists journal_tags_user_day on public.journal_tags (user_id, day);
+
+alter table public.journal_tags enable row level security;
+drop policy if exists "own journal tags" on public.journal_tags;
+create policy "own journal tags" on public.journal_tags
+  for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));

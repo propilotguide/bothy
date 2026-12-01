@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { hashToken, newToken } from "@/lib/api-auth";
 import { isIsoDay } from "@/lib/dates";
+import { ENTRY_MAX } from "@/lib/journal";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -47,25 +48,31 @@ export async function logHabitVersion(habitId: string, day: string, hard: boolea
   revalidatePath("/");
 }
 
+/** The day's journal entry: free writing, from the Reflect screen (or the one-line box on Today until 3d). */
 export async function saveWords(day: string, words: string) {
   if (!isIsoDay(day)) throw new Error("Bad date");
   const { supabase, user } = await requireUser();
   const { error } = await supabase
     .from("days")
-    .upsert({ user_id: user.id, day, words: words.slice(0, 500), updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
+    .upsert({ user_id: user.id, day, words: words.slice(0, ENTRY_MAX), updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
   if (error) throw new Error(error.message);
   revalidatePath("/journal");
+  revalidatePath("/reflect");
 }
 
-export async function setRating(day: string, rating: number | null) {
+/** One-tap 1-5 scales on the day: mood (which replaced the old day rating) and energy. Null clears. */
+export async function setDayScale(day: string, field: "mood" | "energy", value: number | null) {
   if (!isIsoDay(day)) throw new Error("Bad date");
-  if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) throw new Error("Bad rating");
+  if (field !== "mood" && field !== "energy") throw new Error("Bad field");
+  if (value !== null && !(Number.isInteger(value) && value >= 1 && value <= 5)) throw new Error("Bad value");
   const { supabase, user } = await requireUser();
   const { error } = await supabase
     .from("days")
-    .upsert({ user_id: user.id, day, rating, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
+    .upsert({ user_id: user.id, day, [field]: value, updated_at: new Date().toISOString() }, { onConflict: "user_id,day" });
   if (error) throw new Error(error.message);
+  revalidatePath("/");
   revalidatePath("/journal");
+  revalidatePath("/reflect");
 }
 
 /** The Sunday question, stored against the week it starts (weeks run Sunday to Saturday). */
